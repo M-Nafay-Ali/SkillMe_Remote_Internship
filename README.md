@@ -74,7 +74,7 @@ streamlit run app.py
 
 * **Frontend / Deployment:** Streamlit, Streamlit Cloud
 * **Machine Learning / Deep Learning:** TensorFlow, Keras, Scikit-Learn
-* **Model Interpretability:** SHAP
+* **Model Interpretability:** Matplotlib,Seaborn,Plotly
 * **Data Visualization:** Plotly Express, Plotly Graph Objects, Pandas, NumPy
 
 
