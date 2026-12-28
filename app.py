@@ -130,6 +130,27 @@ st.markdown(
         opacity: 1 !important;
     }
 
+    /* Explicit high-contrast styling for form submit & regular buttons */
+    div[data-testid="stFormSubmitButton"] > button,
+    div[data-testid="stButton"] > button,
+    div[data-testid="stDownloadButton"] > button {
+        background: linear-gradient(90deg, #0284c7, #2563eb) !important;
+        color: #ffffff !important;
+        -webkit-text-fill-color: #ffffff !important;
+        border: 1px solid #7dd3fc !important;
+        border-radius: 10px !important;
+        font-weight: 700 !important;
+        padding: 0.55rem 1.25rem !important;
+        box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35) !important;
+    }
+
+    div[data-testid="stFormSubmitButton"] > button:hover,
+    div[data-testid="stButton"] > button:hover,
+    div[data-testid="stDownloadButton"] > button:hover {
+        background: linear-gradient(90deg, #0ea5e9, #3b82f6) !important;
+        border-color: #bae6fd !important;
+    }
+
     div[data-testid="stExpander"] {
         background: rgba(30, 41, 59, 0.84);
         border: 1px solid rgba(56, 189, 248, 0.35);
