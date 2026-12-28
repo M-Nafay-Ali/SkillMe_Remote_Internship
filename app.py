@@ -39,15 +39,15 @@ st.markdown(
     <style>
     .stApp {
         background:
-            radial-gradient(circle at 15% 18%, rgba(56, 189, 248, 0.20), transparent 42%),
-            radial-gradient(circle at 85% 12%, rgba(16, 185, 129, 0.14), transparent 38%),
+            radial-gradient(circle at 15% 18%, rgba(56, 189, 248, 0.22), transparent 42%),
+            radial-gradient(circle at 85% 12%, rgba(16, 185, 129, 0.16), transparent 38%),
             linear-gradient(135deg, #060a13 0%, #0d1526 55%, #111827 100%);
         color: #f8fafc;
     }
 
     .main .block-container {
-        background: rgba(15, 23, 42, 0.86);
-        border: 1px solid rgba(56, 189, 248, 0.28);
+        background: rgba(15, 23, 42, 0.88);
+        border: 1px solid rgba(56, 189, 248, 0.30);
         border-radius: 16px;
         padding: 1.8rem 2.2rem;
         margin-top: 1rem;
@@ -55,23 +55,21 @@ st.markdown(
         max-width: 1240px;
     }
 
-    /* High-visibility H1 title (no text-clip bug on emojis) */
     [data-testid="stHeading"] h1,
     .main h1 {
         color: #ffffff !important;
         -webkit-text-fill-color: #ffffff !important;
-        font-size: 2.35rem !important;
+        font-size: 2.3rem !important;
         font-weight: 900 !important;
         letter-spacing: -0.02em;
         padding: 0.55rem 1.05rem !important;
         border-radius: 12px !important;
-        background: linear-gradient(90deg, rgba(2, 132, 199, 0.92), rgba(79, 70, 229, 0.85), rgba(5, 150, 105, 0.78)) !important;
-        border: 1px solid rgba(125, 211, 252, 0.55) !important;
+        background: linear-gradient(90deg, rgba(2, 132, 199, 0.94), rgba(79, 70, 229, 0.88), rgba(5, 150, 105, 0.82)) !important;
+        border: 1px solid rgba(125, 211, 252, 0.60) !important;
         box-shadow: 0 10px 28px rgba(14, 165, 233, 0.28) !important;
         margin-bottom: 0.55rem !important;
     }
 
-    /* High-visibility H2 / H3 section banners */
     [data-testid="stHeading"] h2,
     [data-testid="stHeading"] h3,
     .main h2,
@@ -82,20 +80,19 @@ st.markdown(
         letter-spacing: 0.01em;
         padding: 0.55rem 1rem !important;
         border-left: 6px solid #38bdf8 !important;
-        border-top: 1px solid rgba(56, 189, 248, 0.35) !important;
-        border-right: 1px solid rgba(56, 189, 248, 0.16) !important;
-        border-bottom: 1px solid rgba(56, 189, 248, 0.16) !important;
-        background: linear-gradient(90deg, rgba(56, 189, 248, 0.28), rgba(30, 41, 59, 0.75) 65%, rgba(15, 23, 42, 0.4)) !important;
+        border-top: 1px solid rgba(56, 189, 248, 0.38) !important;
+        border-right: 1px solid rgba(56, 189, 248, 0.18) !important;
+        border-bottom: 1px solid rgba(56, 189, 248, 0.18) !important;
+        background: linear-gradient(90deg, rgba(56, 189, 248, 0.32), rgba(30, 41, 59, 0.82) 65%, rgba(15, 23, 42, 0.45)) !important;
         border-radius: 0 10px 10px 0 !important;
         margin-top: 1.5rem !important;
         margin-bottom: 0.75rem !important;
-        box-shadow: 0 4px 14px rgba(2, 132, 199, 0.18) !important;
+        box-shadow: 0 4px 14px rgba(2, 132, 199, 0.20) !important;
     }
 
-    /* Metric cards & labels */
     div[data-testid="stMetric"] {
-        background: linear-gradient(180deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.92));
-        border: 1px solid rgba(56, 189, 248, 0.38);
+        background: linear-gradient(180deg, rgba(30, 41, 59, 0.96), rgba(15, 23, 42, 0.94));
+        border: 1px solid rgba(56, 189, 248, 0.42);
         border-radius: 12px;
         padding: 14px 16px;
         transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
@@ -107,27 +104,34 @@ st.markdown(
         box-shadow: 0 10px 24px rgba(56, 189, 248, 0.28);
     }
 
+    div[data-testid="stMetric"] label,
     [data-testid="stMetricLabel"],
-    [data-testid="stMetricLabel"] p {
+    [data-testid="stMetricLabel"] p,
+    [data-testid="stMetricLabel"] span {
         color: #7dd3fc !important;
+        -webkit-text-fill-color: #7dd3fc !important;
+        opacity: 1 !important;
         font-weight: 700 !important;
         font-size: 0.92rem !important;
     }
 
-    [data-testid="stMetricValue"],
+    div[data-testid="stMetric"] [data-testid="stMetricValue"],
     [data-testid="stMetricValue"] div {
         color: #ffffff !important;
+        -webkit-text-fill-color: #ffffff !important;
         font-weight: 800 !important;
     }
 
-    /* Input labels & captions */
-    label[data-testid="stWidgetLabel"] p {
-        color: #e0f2fe !important;
-        font-weight: 700 !important;
+    label[data-testid="stWidgetLabel"] p,
+    [data-testid="stCaptionContainer"],
+    [data-testid="stCaptionContainer"] p {
+        color: #e2e8f0 !important;
+        -webkit-text-fill-color: #e2e8f0 !important;
+        opacity: 1 !important;
     }
 
     div[data-testid="stExpander"] {
-        background: rgba(30, 41, 59, 0.80);
+        background: rgba(30, 41, 59, 0.84);
         border: 1px solid rgba(56, 189, 248, 0.35);
         border-radius: 12px;
     }
@@ -138,8 +142,8 @@ st.markdown(
     }
 
     .disclaimer-box {
-        background: rgba(14, 116, 144, 0.28);
-        border: 1px solid rgba(56, 189, 248, 0.35);
+        background: rgba(14, 116, 144, 0.30);
+        border: 1px solid rgba(56, 189, 248, 0.38);
         border-left: 5px solid #38bdf8;
         border-radius: 10px;
         padding: 0.8rem 1.1rem;
@@ -505,4 +509,14 @@ with st.expander("Stretch Goal: $1,000 Crossover Backtest vs. Buy & Hold", expan
         fig_bt.add_trace(
             go.Scatter(x=bt.index, y=bt["crossover"], name="MA 20/50 Crossover ($1,000)", line=dict(color="#a78bfa", width=2.2))
         )
-        fig_bt = style_plotly(fig_bt, title=f"{ticker} Equity Curve ($1,000 Initial)", y_title="Portfolio
+        fig_bt = style_plotly(fig_bt, title=f"{ticker} Equity Curve ($1,000 Initial)", y_title="Portfolio Value (USD)")
+        st.plotly_chart(fig_bt, width="stretch")
+
+        st.download_button(
+            label=f"Download {ticker} Backtest CSV",
+            data=bt.to_csv().encode("utf-8"),
+            file_name=f"{ticker}_backtest.csv",
+            mime="text/csv",
+        )
+    else:
+        st.info("Not enough data in the selected date range to run the backtest.")
