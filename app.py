@@ -32,50 +32,70 @@ TICKERS = ["AAPL", "MSFT", "TSLA"]
 FEATURES = ["ma_20", "ma_50", "return_1d", "lag_1"]
 
 # -----------------------------------------------------------------------------
-# Custom Dark Fintech Styling (Fast CSS Background + Highlighted Headings)
+# Custom Dark Fintech Styling (Bold Highlighted Headings + High-Contrast Cards)
 # -----------------------------------------------------------------------------
 st.markdown(
     """
     <style>
     .stApp {
         background:
-            radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.16), transparent 40%),
-            radial-gradient(circle at 85% 10%, rgba(129, 140, 248, 0.14), transparent 35%),
-            linear-gradient(135deg, #070b14 0%, #0f172a 55%, #111827 100%);
+            radial-gradient(circle at 15% 18%, rgba(56, 189, 248, 0.20), transparent 42%),
+            radial-gradient(circle at 85% 12%, rgba(16, 185, 129, 0.14), transparent 38%),
+            linear-gradient(135deg, #060a13 0%, #0d1526 55%, #111827 100%);
         color: #f8fafc;
     }
 
     .main .block-container {
-        background: rgba(15, 23, 42, 0.82);
-        border: 1px solid rgba(56, 189, 248, 0.24);
+        background: rgba(15, 23, 42, 0.86);
+        border: 1px solid rgba(56, 189, 248, 0.28);
         border-radius: 16px;
         padding: 1.8rem 2.2rem;
         margin-top: 1rem;
         margin-bottom: 1.5rem;
-        max-width: 1200px;
+        max-width: 1240px;
     }
 
-    h1 {
-        background: linear-gradient(90deg, #38bdf8, #818cf8, #34d399);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
+    /* High-visibility H1 title (no text-clip bug on emojis) */
+    [data-testid="stHeading"] h1,
+    .main h1 {
+        color: #ffffff !important;
+        -webkit-text-fill-color: #ffffff !important;
+        font-size: 2.35rem !important;
+        font-weight: 900 !important;
+        letter-spacing: -0.02em;
+        padding: 0.55rem 1.05rem !important;
+        border-radius: 12px !important;
+        background: linear-gradient(90deg, rgba(2, 132, 199, 0.92), rgba(79, 70, 229, 0.85), rgba(5, 150, 105, 0.78)) !important;
+        border: 1px solid rgba(125, 211, 252, 0.55) !important;
+        box-shadow: 0 10px 28px rgba(14, 165, 233, 0.28) !important;
+        margin-bottom: 0.55rem !important;
+    }
+
+    /* High-visibility H2 / H3 section banners */
+    [data-testid="stHeading"] h2,
+    [data-testid="stHeading"] h3,
+    .main h2,
+    .main h3 {
+        color: #f0f9ff !important;
+        -webkit-text-fill-color: #f0f9ff !important;
         font-weight: 800 !important;
-        letter-spacing: -0.5px;
-        margin-bottom: 0.2rem !important;
+        letter-spacing: 0.01em;
+        padding: 0.55rem 1rem !important;
+        border-left: 6px solid #38bdf8 !important;
+        border-top: 1px solid rgba(56, 189, 248, 0.35) !important;
+        border-right: 1px solid rgba(56, 189, 248, 0.16) !important;
+        border-bottom: 1px solid rgba(56, 189, 248, 0.16) !important;
+        background: linear-gradient(90deg, rgba(56, 189, 248, 0.28), rgba(30, 41, 59, 0.75) 65%, rgba(15, 23, 42, 0.4)) !important;
+        border-radius: 0 10px 10px 0 !important;
+        margin-top: 1.5rem !important;
+        margin-bottom: 0.75rem !important;
+        box-shadow: 0 4px 14px rgba(2, 132, 199, 0.18) !important;
     }
 
-    h2, h3 {
-        color: #e0f2fe !important;
-        border-left: 4px solid #38bdf8;
-        padding: 0.28rem 0 0.28rem 0.75rem;
-        background: linear-gradient(90deg, rgba(56, 189, 248, 0.20), transparent);
-        border-radius: 4px;
-        margin-top: 1.3rem !important;
-    }
-
+    /* Metric cards & labels */
     div[data-testid="stMetric"] {
-        background: rgba(30, 41, 59, 0.85);
-        border: 1px solid rgba(56, 189, 248, 0.30);
+        background: linear-gradient(180deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.92));
+        border: 1px solid rgba(56, 189, 248, 0.38);
         border-radius: 12px;
         padding: 14px 16px;
         transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
@@ -83,33 +103,49 @@ st.markdown(
 
     div[data-testid="stMetric"]:hover {
         transform: translateY(-3px);
-        border-color: #38bdf8;
-        box-shadow: 0 8px 20px rgba(56, 189, 248, 0.24);
+        border-color: #7dd3fc;
+        box-shadow: 0 10px 24px rgba(56, 189, 248, 0.28);
     }
 
-    div[data-testid="stMetricValue"] {
+    [data-testid="stMetricLabel"],
+    [data-testid="stMetricLabel"] p {
+        color: #7dd3fc !important;
+        font-weight: 700 !important;
+        font-size: 0.92rem !important;
+    }
+
+    [data-testid="stMetricValue"],
+    [data-testid="stMetricValue"] div {
         color: #ffffff !important;
-        font-weight: 700;
+        font-weight: 800 !important;
     }
 
-    div[data-testid="stMetricLabel"] {
-        color: #cbd5e1 !important;
+    /* Input labels & captions */
+    label[data-testid="stWidgetLabel"] p {
+        color: #e0f2fe !important;
+        font-weight: 700 !important;
     }
 
     div[data-testid="stExpander"] {
-        background: rgba(30, 41, 59, 0.75);
-        border: 1px solid rgba(148, 163, 184, 0.28);
+        background: rgba(30, 41, 59, 0.80);
+        border: 1px solid rgba(56, 189, 248, 0.35);
         border-radius: 12px;
     }
 
+    div[data-testid="stExpander"] summary p {
+        color: #f0f9ff !important;
+        font-weight: 700 !important;
+    }
+
     .disclaimer-box {
-        background: rgba(14, 116, 144, 0.22);
-        border-left: 4px solid #38bdf8;
-        border-radius: 8px;
-        padding: 0.75rem 1rem;
-        color: #e2e8f0;
-        margin: 0.6rem 0 1.1rem 0;
-        font-size: 0.94rem;
+        background: rgba(14, 116, 144, 0.28);
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        border-left: 5px solid #38bdf8;
+        border-radius: 10px;
+        padding: 0.8rem 1.1rem;
+        color: #f1f5f9;
+        margin: 0.6rem 0 1.2rem 0;
+        font-size: 0.95rem;
     }
     </style>
     """,
@@ -146,7 +182,6 @@ def _load_local_csv(ticker: str) -> pd.DataFrame:
 
 @st.cache_data(ttl=3600, show_spinner=False)
 def load_stock_data(ticker: str, allow_live_yf: bool = False):
-    """Use local CSV snapshot first for fast/rate-limit-safe loads; optionally try yfinance."""
     local_df = _load_local_csv(ticker)
     if allow_live_yf:
         try:
@@ -185,7 +220,6 @@ def load_stock_data(ticker: str, allow_live_yf: bool = False):
 
 @st.cache_resource(show_spinner=False)
 def load_model_and_manifest(ticker: str):
-    """Load saved pipeline with safe fallback refit from local CSV."""
     model_path = MODELS_DIR / f"{ticker}_lr_pipeline.joblib"
     manifest_path = MODELS_DIR / "metrics_manifest.joblib"
 
@@ -228,8 +262,8 @@ def style_plotly(fig: go.Figure, title: str = "", y_title: str = "Price (USD)") 
     fig.update_layout(
         title=dict(text=title, font=dict(size=18, color="#e0f2fe")),
         template="plotly_dark",
-        paper_bgcolor="rgba(15, 23, 42, 0.55)",
-        plot_bgcolor="rgba(15, 23, 42, 0.35)",
+        paper_bgcolor="rgba(15, 23, 42, 0.65)",
+        plot_bgcolor="rgba(15, 23, 42, 0.40)",
         hovermode="x unified",
         margin=dict(l=20, r=20, t=55, b=20),
         legend=dict(
@@ -285,7 +319,11 @@ with ctrl1:
 with ctrl3:
     st.write("")
     st.write("")
-    allow_live_yf = st.toggle("Try live yfinance", value=False, help="Off by default to avoid Yahoo HTTP 429 stalls.")
+    allow_live_yf = st.toggle(
+        "Try live yfinance",
+        value=False,
+        help="Off by default to avoid Yahoo HTTP 429 stalls.",
+    )
 
 df_full, data_source = load_stock_data(ticker, allow_live_yf=allow_live_yf)
 if df_full.empty:
@@ -467,14 +505,4 @@ with st.expander("Stretch Goal: $1,000 Crossover Backtest vs. Buy & Hold", expan
         fig_bt.add_trace(
             go.Scatter(x=bt.index, y=bt["crossover"], name="MA 20/50 Crossover ($1,000)", line=dict(color="#a78bfa", width=2.2))
         )
-        fig_bt = style_plotly(fig_bt, title=f"{ticker} Equity Curve ($1,000 Initial)", y_title="Portfolio Value (USD)")
-        st.plotly_chart(fig_bt, width="stretch")
-
-        st.download_button(
-            label=f"Download {ticker} Backtest CSV",
-            data=bt.to_csv().encode("utf-8"),
-            file_name=f"{ticker}_backtest.csv",
-            mime="text/csv",
-        )
-    else:
-        st.info("Not enough data in the selected date range to run the backtest.")
+        fig_bt = style_plotly(fig_bt, title=f"{ticker} Equity Curve ($1,000 Initial)", y_title="Portfolio
