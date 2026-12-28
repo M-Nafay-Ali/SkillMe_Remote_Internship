@@ -184,21 +184,30 @@ def _load_local_csv(ticker: str) -> pd.DataFrame:
     return compute_features(df_csv)
 
 
+def _download_yf(ticker: str) -> pd.DataFrame:
+    raw = yf.download(
+        ticker,
+        period="2y",
+        interval="1d",
+        progress=False,
+        auto_adjust=True,
+        threads=False,
+    )
+    if raw is None or raw.empty:
+        return pd.DataFrame()
+    return compute_features(raw)
+
+
 @st.cache_data(ttl=3600, show_spinner=False)
 def load_stock_data(ticker: str, allow_live_yf: bool = False):
+    ticker = ticker.strip().upper()
     local_df = _load_local_csv(ticker)
+
     if allow_live_yf:
         try:
-            raw = yf.download(
-                ticker,
-                period="2y",
-                interval="1d",
-                progress=False,
-                auto_adjust=True,
-                threads=False,
-            )
-            if raw is not None and not raw.empty:
-                return compute_features(raw), "Live yfinance (cached 1h)"
+            live_df = _download_yf(ticker)
+            if not live_df.empty:
+                return live_df, "Live yfinance (cached 1h)"
         except Exception:
             pass
 
@@ -206,16 +215,9 @@ def load_stock_data(ticker: str, allow_live_yf: bool = False):
         return local_df, f"Local snapshot ({ticker}_features.csv)"
 
     try:
-        raw = yf.download(
-            ticker,
-            period="2y",
-            interval="1d",
-            progress=False,
-            auto_adjust=True,
-            threads=False,
-        )
-        if raw is not None and not raw.empty:
-            return compute_features(raw), "Live yfinance (cached 1h)"
+        live_df = _download_yf(ticker)
+        if not live_df.empty:
+            return live_df, "Live yfinance (cached 1h)"
     except Exception:
         pass
 
@@ -223,7 +225,8 @@ def load_stock_data(ticker: str, allow_live_yf: bool = False):
 
 
 @st.cache_resource(show_spinner=False)
-def load_model_and_manifest(ticker: str):
+def load_model_and_manifest(ticker: str, fallback_df: pd.DataFrame | None = None):
+    ticker = ticker.strip().upper()
     model_path = MODELS_DIR / f"{ticker}_lr_pipeline.joblib"
     manifest_path = MODELS_DIR / "metrics_manifest.joblib"
 
@@ -245,6 +248,9 @@ def load_model_and_manifest(ticker: str):
 
     if pipe is None:
         work = _load_local_csv(ticker)
+        if work.empty and fallback_df is not None and not fallback_df.empty:
+            work = compute_features(fallback_df)
+
         if not work.empty and "Close" in work.columns:
             work["next_close"] = work["Close"].shift(-1)
             train_df = work.dropna(subset=FEATURES + ["next_close"])
@@ -317,16 +323,24 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-ctrl1, ctrl2, ctrl3 = st.columns([1.1, 2.2, 1.0])
+ctrl1, ctrl2, ctrl3, ctrl4 = st.columns([1.0, 1.1, 2.0, 0.9])
 with ctrl1:
-    ticker = st.selectbox("Select Ticker", TICKERS, index=0)
-with ctrl3:
+    preset_ticker = st.selectbox("Select Ticker", TICKERS, index=0)
+with ctrl2:
+    custom_ticker = st.text_input(
+        "Or Type Any Ticker",
+        value="",
+        placeholder="e.g. NVDA, GOOGL",
+    ).strip().upper()
+ticker = custom_ticker if custom_ticker else preset_ticker
+
+with ctrl4:
     st.write("")
     st.write("")
     allow_live_yf = st.toggle(
         "Try live yfinance",
-        value=False,
-        help="Off by default to avoid Yahoo HTTP 429 stalls.",
+        value=True,
+        help="Pulls live 2y daily bars from Yahoo Finance (cached 1h).",
     )
 
 df_full, data_source = load_stock_data(ticker, allow_live_yf=allow_live_yf)
@@ -336,7 +350,7 @@ if df_full.empty:
 
 min_date = df_full.index.min().date()
 max_date = df_full.index.max().date()
-with ctrl2:
+with ctrl3:
     date_range = st.slider(
         "Date Range",
         min_value=min_date,
@@ -349,7 +363,7 @@ df = df_full.loc[str(date_range[0]) : str(date_range[1])].copy()
 if df.empty:
     df = df_full.copy()
 
-st.caption(f"Data source: **{data_source}** · Rows in view: **{len(df)}**")
+st.caption(f"Data source: **{data_source}** · Active ticker: **{ticker}** · Rows in view: **{len(df)}**")
 
 # -----------------------------------------------------------------------------
 # Top KPI Cards
@@ -422,15 +436,17 @@ st.plotly_chart(fig_price, width="stretch")
 # -----------------------------------------------------------------------------
 st.subheader("Next-Day Close Forecast vs. Naive Baseline")
 
-pipe, ticker_metrics = load_model_and_manifest(ticker)
+pipe, ticker_metrics = load_model_and_manifest(ticker, fallback_df=df_full)
 
 eval_df = df_full.copy()
 eval_df["next_close"] = eval_df["Close"].shift(-1)
 eval_df = eval_df.dropna(subset=FEATURES + ["next_close"])
 split_idx = int(len(eval_df) * 0.8)
 
-if pipe is not None and not eval_df.empty:
-    latest_row = df_full.dropna(subset=FEATURES).iloc[[-1]][FEATURES]
+valid_rows = df_full.dropna(subset=FEATURES)
+if pipe is not None and not eval_df.empty and not valid_rows.empty:
+    latest_features = valid_rows.iloc[-1]
+    latest_row = valid_rows.iloc[[-1]][FEATURES]
     lr_next_close = float(pipe.predict(latest_row)[0])
 
     test_df = eval_df.iloc[split_idx:]
@@ -485,6 +501,44 @@ if pipe is not None and not eval_df.empty:
     )
     fig_eval = style_plotly(fig_eval, title=f"{ticker} Test Set: Actual vs. LR vs. Naive", y_title="Price (USD)")
     st.plotly_chart(fig_eval, width="stretch")
+
+    # -------------------------------------------------------------------------
+    # Interactive What-If Forecast Tester
+    # -------------------------------------------------------------------------
+    st.subheader("Interactive What-If Forecast Tester")
+    st.caption("Edit the feature values below (pre-filled with the latest bar) and click Predict to inspect the model output.")
+
+    with st.form(f"tester_form_{ticker}"):
+        t1, t2, t3, t4 = st.columns(4)
+        with t1:
+            in_lag_1 = st.number_input("lag_1 / Current Close ($)", value=float(latest_features["lag_1"]), step=0.5, format="%.2f")
+        with t2:
+            in_ma_20 = st.number_input("ma_20 ($)", value=float(latest_features["ma_20"]), step=0.5, format="%.2f")
+        with t3:
+            in_ma_50 = st.number_input("ma_50 ($)", value=float(latest_features["ma_50"]), step=0.5, format="%.2f")
+        with t4:
+            in_ret_1d = st.number_input("return_1d (%)", value=float(latest_features["return_1d"] * 100.0), step=0.25, format="%.2f")
+
+        submitted = st.form_submit_button("Predict Next Close")
+
+    if submitted:
+        custom_X = pd.DataFrame(
+            [{
+                "ma_20": in_ma_20,
+                "ma_50": in_ma_50,
+                "return_1d": in_ret_1d / 100.0,
+                "lag_1": in_lag_1,
+            }]
+        )[FEATURES]
+        pred_val = float(pipe.predict(custom_X)[0])
+        delta_usd = pred_val - in_lag_1
+        delta_pct = (delta_usd / in_lag_1 * 100.0) if in_lag_1 != 0 else 0.0
+        regime = "Bullish (MA20 > MA50)" if in_ma_20 > in_ma_50 else "Bearish (MA20 <= MA50)"
+
+        r1, r2, r3 = st.columns(3)
+        r1.metric("Predicted Next Close", f"${pred_val:,.2f}")
+        r2.metric("Implied Move vs. lag_1", f"{delta_usd:+,.2f}", delta=f"{delta_pct:+.2f}%")
+        r3.metric("Trend Regime", regime)
 else:
     st.warning("Forecast pipeline is unavailable for this ticker. Check `models/` or `data/`.")
 
